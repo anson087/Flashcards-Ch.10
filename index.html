@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>みんなの日本語 第10課｜日英スペースド復習フラッシュカード</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0c15;
+            font-family: 'Segoe UI', 'Noto Sans JP', 'Poppins', system-ui, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 24px 16px;
+        }
+
+        /* main container */
+        .anki-container {
+            max-width: 780px;
+            width: 100%;
+            background: #12141f;
+            border-radius: 2rem;
+            box-shadow: 0 25px 40px -12px rgba(0,0,0,0.7);
+            border: 1px solid rgba(255,255,255,0.08);
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        /* header */
+        .header {
+            padding: 1rem 1.8rem;
+            background: #0e101a;
+            border-bottom: 1px solid #2a2e42;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .title h2 {
+            font-size: 1.2rem;
+            font-weight: 500;
+            color: #eef2ff;
+            letter-spacing: -0.2px;
+        }
+        .title p {
+            font-size: 0.75rem;
+            color: #8b92b0;
+        }
+
+        .mode-toggle {
+            background: #1e2235;
+            border-radius: 60px;
+            padding: 4px;
+            display: flex;
+            gap: 6px;
+            border: 1px solid #2f354c;
+        }
+        .mode-btn {
+            background: transparent;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            color: #b9c3e6;
+            transition: all 0.2s;
+        }
+        .mode-btn.active {
+            background: #3b4bff;
+            color: white;
+            box-shadow: 0 2px 8px rgba(59,75,255,0.3);
+        }
+
+        /* stats */
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 1.8rem;
+            background: #0c0e17;
+            color: #9aa4c9;
+            font-size: 0.8rem;
+            border-bottom: 1px solid #232736;
+        }
+
+        /* card area */
+        .card-area {
+            padding: 2rem 1.8rem 1.8rem;
+        }
+
+        .question-panel {
+            background: #191e2c;
+            border-radius: 2rem;
+            padding: 2rem 1rem;
+            text-align: center;
+            margin-bottom: 1.8rem;
+            border: 1px solid #2c3147;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        .question-text {
+            font-size: 2.3rem;
+            font-weight: 600;
+            color: #f0f3ff;
+            word-break: break-word;
+            font-family: 'Noto Sans JP', monospace;
+        }
+
+        /* direction arrow SVG (for うえ、した etc) */
+        .arrow-img {
+            display: inline-block;
+            width: 70px;
+            height: 70px;
+            background: #1f253b;
+            border-radius: 60px;
+            margin-top: 12px;
+            padding: 10px;
+        }
+        .arrow-svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* options */
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin: 28px 0 24px;
+        }
+        .opt-btn {
+            background: #10131f;
+            border: 1px solid #2d334c;
+            border-radius: 60px;
+            padding: 14px 20px;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #e2e8ff;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.15s;
+            font-family: 'Segoe UI', system-ui;
+        }
+        .opt-btn:hover:not(:disabled) {
+            background: #262e48;
+            border-color: #5f6eff;
+            transform: scale(0.99);
+        }
+        .opt-btn.disabled-opt, .opt-btn:disabled {
+            cursor: default;
+            opacity: 0.7;
+        }
+        .correct-feedback {
+            background: #1d3b2a;
+            border-color: #2ecc71;
+            color: #b9f6ca;
+        }
+        .wrong-feedback {
+            background: #3e242c;
+            border-color: #e74c3c;
+            color: #ffcfcf;
+        }
+
+        /* sentence & extra info */
+        .sample-area {
+            background: #0c0f18;
+            border-radius: 1.5rem;
+            padding: 1rem 1.2rem;
+            margin-top: 15px;
+            border-left: 4px solid #3b4bff;
+            color: #bcc4e6;
+            font-size: 0.85rem;
+        }
+        .sample-sentence {
+            font-family: 'Noto Sans JP', monospace;
+            font-weight: 500;
+        }
+        .kanji-info {
+            margin-top: 6px;
+            font-size: 0.8rem;
+            color: #7d87b0;
+        }
+
+        /* action buttons */
+        .action-buttons {
+            display: flex;
+            gap: 16px;
+            margin: 20px 0 10px;
+        }
+        .next-btn, .reset-btn {
+            flex: 1;
+            background: #252c44;
+            border: none;
+            padding: 12px;
+            border-radius: 40px;
+            font-weight: bold;
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.1s linear;
+        }
+        .next-btn {
+            background: #3b4bff;
+        }
+        .next-btn:hover, .reset-btn:hover {
+            filter: brightness(1.05);
+            transform: translateY(-1px);
+        }
+
+        .feedback-msg {
+            text-align: center;
+            margin-top: 12px;
+            font-size: 0.85rem;
+            color: #b0b9e0;
+        }
+
+        footer {
+            padding: 1rem 1.8rem;
+            text-align: center;
+            font-size: 0.7rem;
+            color: #4f5679;
+            border-top: 1px solid #202436;
+        }
+
+        @media (max-width: 550px) {
+            .question-text { font-size: 1.6rem; }
+            .opt-btn { padding: 12px 16px; font-size: 0.9rem; }
+            .card-area { padding: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="anki-container" id="appRoot">
+    <div class="header">
+        <div class="title">
+            <h2>📘 みんなの日本語 第10課</h2>
+            <p>スペースド復習 | 間違えた単語は5問後・正解は10問後に再登場 | 日→英</p>
+        </div>
+        <div class="mode-toggle">
+            <button class="mode-btn active" data-mode="jp2en">日本語 → English</button>
+            <button class="mode-btn" data-mode="en2jp">English → 日本語</button>
+        </div>
+    </div>
+    <div class="stats">
+        <span>📊 単語進捗: <span id="progressStat">0</span> / <span id="totalCount">40</span></span>
+        <span>🔄 復習待ち: <span id="pendingCount">0</span></span>
+    </div>
+    <div class="card-area" id="cardArea">
+        <!-- dynamic content -->
+    </div>
+    <footer>⚡ 間違えると5問後再出題 | 正解なら10問後 | ランダム順 | 方向語は矢印表示</footer>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // 第10課 単語リスト (日本語, 読み, 意味, 漢字, 例文, 方向フラグ)
+    // --------------------------------------------------------------
+    const vocabRaw = [
+        { word: "いろいろ[な]", reading: "いろいろな", meaning: "various", kanji: "色々な", sampleJp: "いろいろな 国があります。", sampleEn: "There are various countries." },
+        { word: "おとこのひと", reading: "おとこのひと", meaning: "man", kanji: "男の人", sampleJp: "あの男の人は先生です。", sampleEn: "That man is a teacher." },
+        { word: "おんなのひと", reading: "おんなのひと", meaning: "woman", kanji: "女の人", sampleJp: "女の人が公園を歩いています。", sampleEn: "A woman is walking in the park." },
+        { word: "おとこのこ", reading: "おとこのこ", meaning: "boy", kanji: "男の子", sampleJp: "男の子が遊んでいます。", sampleEn: "A boy is playing." },
+        { word: "おんなのこ", reading: "おんなのこ", meaning: "girl", kanji: "女の子", sampleJp: "女の子が本を読んでいます。", sampleEn: "A girl is reading a book." },
+        { word: "いぬ", reading: "いぬ", meaning: "dog", kanji: "犬", sampleJp: "私の家には犬がいます。", sampleEn: "There is a dog in my house." },
+        { word: "ねこ", reading: "ねこ", meaning: "cat", kanji: "猫", sampleJp: "猫は魚が好きです。", sampleEn: "Cats like fish." },
+        { word: "パンダ", reading: "パンダ", meaning: "panda", kanji: "パンダ", sampleJp: "パンダは竹を食べます。", sampleEn: "Pandas eat bamboo." },
+        { word: "ぞう", reading: "ぞう", meaning: "elephant", kanji: "象", sampleJp: "動物園に象がいます。", sampleEn: "There is an elephant at the zoo." },
+        { word: "き", reading: "き", meaning: "tree", kanji: "木", sampleJp: "庭に大きな木があります。", sampleEn: "There is a big tree in the garden." },
+        { word: "もの", reading: "もの", meaning: "thing", kanji: "物", sampleJp: "これは何という物ですか。", sampleEn: "What is this thing called?" },
+        { word: "でんち", reading: "でんち", meaning: "battery", kanji: "電池", sampleJp: "テレビの電池を交換する。", sampleEn: "Change the TV batteries." },
+        { word: "はこ", reading: "はこ", meaning: "box", kanji: "箱", sampleJp: "プレゼントを箱に入れた。", sampleEn: "I put the present in a box." },
+        { word: "スイッチ", reading: "スイッチ", meaning: "switch", kanji: "スイッチ", sampleJp: "電気のスイッチを押す。", sampleEn: "Press the light switch." },
+        { word: "れいぞうこ", reading: "れいぞうこ", meaning: "refrigerator", kanji: "冷蔵庫", sampleJp: "冷蔵庫に牛乳があります。", sampleEn: "There is milk in the fridge." },
+        { word: "テーブル", reading: "テーブル", meaning: "table", kanji: "テーブル", sampleJp: "テーブルの上に本がある。", sampleEn: "There is a book on the table." },
+        { word: "ベッド", reading: "ベッド", meaning: "bed", kanji: "ベッド", sampleJp: "新しいベッドを買った。", sampleEn: "I bought a new bed." },
+        { word: "たな", reading: "たな", meaning: "shelf", kanji: "棚", sampleJp: "棚に本を並べる。", sampleEn: "Arrange books on the shelf." },
+        { word: "ドア", reading: "ドア", meaning: "door", kanji: "ドア", sampleJp: "ドアを閉めてください。", sampleEn: "Please close the door." },
+        { word: "まど", reading: "まど", meaning: "window", kanji: "窓", sampleJp: "窓を開けてもいいですか。", sampleEn: "May I open the window?" },
+        { word: "ポスト", reading: "ポスト", meaning: "mailbox", kanji: "ポスト", sampleJp: "手紙をポストに入れた。", sampleEn: "I put the letter in the mailbox." },
+        { word: "ビル", reading: "ビル", meaning: "building", kanji: "ビル", sampleJp: "高いビルがたくさんある。", sampleEn: "There are many tall buildings." },
+        { word: "エーティーエム", reading: "エーティーエム", meaning: "ATM", kanji: "ATM", sampleJp: "ATMでお金を下ろす。", sampleEn: "Withdraw money at the ATM." },
+        { word: "コンビニ", reading: "コンビニ", meaning: "convenience store", kanji: "コンビニ", sampleJp: "コンビニでおにぎりを買う。", sampleEn: "Buy onigiri at the convenience store." },
+        { word: "こうえん", reading: "こうえん", meaning: "park", kanji: "公園", sampleJp: "週末に公園へ行く。", sampleEn: "Go to the park on weekend." },
+        { word: "きっさてん", reading: "きっさてん", meaning: "cafe", kanji: "喫茶店", sampleJp: "喫茶店でコーヒーを飲む。", sampleEn: "Drink coffee at a cafe." },
+        { word: "にくや", reading: "にくや", meaning: "butcher shop", kanji: "肉屋", sampleJp: "肉屋で牛肉を買う。", sampleEn: "Buy beef at the butcher shop." },
+        { word: "のりば", reading: "のりば", meaning: "boarding area / platform", kanji: "乗り場", sampleJp: "バスの乗り場はどこですか。", sampleEn: "Where is the bus stop?" },
+        { word: "けん", reading: "けん", meaning: "prefecture", kanji: "県", sampleJp: "静岡県はお茶が有名です。", sampleEn: "Shizuoka prefecture is famous for tea." },
+        { word: "うえ", reading: "うえ", meaning: "above / on", kanji: "上", sampleJp: "机の上にペンがある。", sampleEn: "There is a pen on the desk.", direction: true },
+        { word: "した", reading: "した", meaning: "below / under", kanji: "下", sampleJp: "椅子の下に猫がいる。", sampleEn: "There is a cat under the chair.", direction: true },
+        { word: "まえ", reading: "まえ", meaning: "front", kanji: "前", sampleJp: "駅の前に銀行がある。", sampleEn: "There is a bank in front of the station.", direction: true },
+        { word: "うしろ", reading: "うしろ", meaning: "behind", kanji: "後ろ", sampleJp: "ビルの後ろに公園がある。", sampleEn: "There is a park behind the building.", direction: true },
+        { word: "みぎ", reading: "みぎ", meaning: "right", kanji: "右", sampleJp: "右に曲がってください。", sampleEn: "Please turn right.", direction: true },
+        { word: "ひだり", reading: "ひだり", meaning: "left", kanji: "左", sampleJp: "左にスーパーがある。", sampleEn: "There is a supermarket on the left.", direction: true },
+        { word: "なか", reading: "なか", meaning: "inside", kanji: "中", sampleJp: "箱の中に何がある？", sampleEn: "What is inside the box?", direction: true },
+        { word: "そと", reading: "そと", meaning: "outside", kanji: "外", sampleJp: "外は寒いです。", sampleEn: "It's cold outside.", direction: true },
+        { word: "となり", reading: "となり", meaning: "next to", kanji: "隣", sampleJp: "私の隣に山田さんがいる。", sampleEn: "Yamada is next to me.", direction: true },
+        { word: "ちかく", reading: "ちかく", meaning: "near", kanji: "近く", sampleJp: "駅の近くにホテルがある。", sampleEn: "There is a hotel near the station.", direction: true },
+        { word: "あいだ", reading: "あいだ", meaning: "between", kanji: "間", sampleJp: "机と椅子の間に本がある。", sampleEn: "There is a book between the desk and chair.", direction: true }
+    ];
+
+    // ----- 意味から見た類似候補 (英語選択肢用): 日本語→英語モードの時に、間違い選択肢として「既習の別単語の意味」を使う
+    // 全単語の意味リスト (ユニークな候補プール)
+    const allMeanings = vocabRaw.map(v => v.meaning);
+    // 重複排除（大体のバリエーション）
+    const uniqueMeanings = [...new Set(allMeanings)];
+
+    // 間違い候補を生成: 正解の意味と異なるランダムな意味を2つ (学習済み単語の意味から)
+    function getEnglishDistractors(correctMeaning, currentCardWord) {
+        let candidates = [];
+        // 他の単語の意味から選ぶ (正解以外)
+        let pool = uniqueMeanings.filter(m => m !== correctMeaning);
+        // もしpoolが少なすぎる場合は補足
+        if(pool.length < 2) pool = ["thing", "place", "person"]; 
+        // シャッフルして最初の2つを採用
+        for (let i = pool.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        let wrong1 = pool[0];
+        let wrong2 = pool[1] || pool[0];
+        // 万が一重複しないように
+        if(wrong1 === correctMeaning) wrong1 = pool[2] || "building";
+        if(wrong2 === correctMeaning) wrong2 = pool[3] || "door";
+        let dists = [correctMeaning, wrong1, wrong2];
+        // シャッフルして返す
+        for(let i=dists.length-1;i>0;i--){ let r=Math.floor(Math.random()*(i+1)); [dists[i],dists[r]]=[dists[r],dists[i]]; }
+        return dists;
+    }
+
+    // 日本語→日本語モード用: 似た発音の選択肢（旧仕様だが「日→英」では意味選択肢を使うため、英→日モード用の類似発音生成）
+    function getJapaneseDistractors(correctJapanese, readingBase) {
+        let base = readingBase || correctJapanese;
+        let candidates = new Set();
+        candidates.add(correctJapanese);
+        if (base === "パンダ") { candidates.add("バンダ"); candidates.add("パンタ"); }
+        else if (base === "ぞう") { candidates.add("そう"); candidates.add("ぞう"); }
+        else if (base === "いぬ") { candidates.add("いの"); candidates.add("うぬ"); }
+        else if (base === "ねこ") { candidates.add("ねご"); candidates.add("ねこ"); }
+        else if (base === "スイッチ") { candidates.add("スイチ"); candidates.add("ズイッチ"); }
+        else if (base === "れいぞうこ") { candidates.add("れいぞこ"); candidates.add("れいぞうこ"); }
+        else if (base === "エーティーエム") { candidates.add("エーテイエム"); candidates.add("エイティーエム"); }
+        else {
+            if (base.length >= 2) {
+                let alt1 = base.slice(0,1) + (base[1] === 'か' ? 'が' : base[1] === 'た' ? 'だ' : 'ば') + base.slice(2);
+                if(alt1 !== base) candidates.add(alt1);
+                let alt2 = base.slice(0,-1) + (base.slice(-1) === 'る' ? 'ろ' : 'く');
+                if(alt2 !== base) candidates.add(alt2);
+            }
+            while(candidates.size < 3) candidates.add(base + "ー");
+        }
+        let list = Array.from(candidates).slice(0,3);
+        if(!list.includes(correctJapanese)) list[0] = correctJapanese;
+        for(let i=list.length-1;i>0;i--){ let j=Math.floor(Math.random()*(i+1)); [list[i],list[j]]=[list[j],list[i]]; }
+        return list;
+    }
+
+    // ---------- 間隔復習キュー管理 (正解→10問後, 不正解→5問後) ----------
+    class SRSQueue {
+        constructor(vocabList) {
+            this.allItems = vocabList.map((item, idx) => ({ ...item, id: idx, correctCount: 0, dueAfter: 0 }));
+            this.queue = [];      // 今後のカード順 (id)
+            this.pending = [];    // 遅延カウンタ付き待機カード {id, delay}
+            this.currentCardIndex = 0;
+            this.mode = "jp2en";   // 'jp2en' or 'en2jp'
+            this.initRandomOrder();
+        }
+
+        initRandomOrder() {
+            let indices = this.allItems.map((_, i) => i);
+            for(let i=indices.length-1;i>0;i--){ let j=Math.floor(Math.random()*(i+1)); [indices[i],indices[j]]=[indices[j],indices[i]]; }
+            this.queue = [...indices];
+            this.pending = [];
+            this.currentCardIndex = 0;
+        }
+
+        getCurrentCard() {
+            if(this.queue.length === 0) return null;
+            let id = this.queue[this.currentCardIndex];
+            return this.allItems[id];
+        }
+
+        answerCurrent(correct) {
+            let card = this.getCurrentCard();
+            if(!card) return false;
+            let steps = correct ? 10 : 5;   
+            this.queue.splice(this.currentCardIndex, 1);
+            this.pending.push({ id: card.id, delay: steps });
+            if(this.queue.length === 0 && this.pending.length > 0) this.reinsertPending();
+            if(this.currentCardIndex >= this.queue.length) this.currentCardIndex = 0;
+            return true;
+        }
+
+        reinsertPending() {
+            let newPending = [];
+            for(let p of this.pending) {
+                p.delay--;
+                if(p.delay <= 0) this.queue.push(p.id);
+                else newPending.push(p);
+            }
+            this.pending = newPending;
+            if(this.queue.length === 0 && this.pending.length > 0) {
+                let oldest = this.pending.shift();
+                this.queue.push(oldest.id);
+            }
+        }
+
+        nextCard() {
+            let newPending = [];
+            for(let p of this.pending) {
+                p.delay--;
+                if(p.delay <= 0) this.queue.push(p.id);
+                else newPending.push(p);
+            }
+            this.pending = newPending;
+            if(this.queue.length === 0 && this.pending.length > 0) {
+                let emergency = this.pending.shift();
+                this.queue.push(emergency.id);
+            }
+            if(this.queue.length > 0) {
+                this.currentCardIndex = (this.currentCardIndex + 1) % this.queue.length;
+            } else {
+                this.initRandomOrder();
+            }
+            return this.getCurrentCard();
+        }
+
+        setMode(mode) { this.mode = mode; }
+        getMode() { return this.mode; }
+
+        getStats() {
+            return { queueLen: this.queue.length, pendingLen: this.pending.length, total: this.allItems.length };
+        }
+    }
+
+    let srsQueue = new SRSQueue(vocabRaw);
+    let currentOptions = [];
+    let currentCorrectAnswer = "";
+    let answered = false;
+    let lastCard = null;
+
+    // 方向矢印SVG (画像エリア、答えは非表示)
+    function renderArrowForDirection(wordData) {
+        const dirSymbol = {
+            "うえ": "↑", "した": "↓", "まえ": "⬆️ (front)", "うしろ": "⬅️ (back)", "みぎ": "➡️", "ひだり": "⬅️",
+            "なか": "◻️ inside", "そと": "◻️ outside", "となり": "⇄ next to", "ちかく": "📍 near", "あいだ": "⚫ between"
+        };
+        let symbol = dirSymbol[wordData.reading] || "➡️";
+        return `<div class="arrow-img"><svg class="arrow-svg" viewBox="0 0 60 60" fill="none" stroke="#b9c3ff" stroke-width="2"><text x="30" y="38" font-size="26" text-anchor="middle" fill="#eef2ff">${symbol}</text></svg></div>`;
+    }
+
+    function renderCard() {
+        const card = srsQueue.getCurrentCard();
+        if(!card) return;
+        lastCard = card;
+        const mode = srsQueue.getMode();
+        let questionText = "";
+        let correctValue = "";
+        
+        if(mode === "jp2en") {
+            // 日本語表示、英語選択肢
+            questionText = card.reading || card.word;
+            correctValue = card.meaning;
+            currentCorrectAnswer = correctValue;
+            // 英単語の3択（正解＋別の学習済み単語の意味から2つ）
+            let dists = getEnglishDistractors(card.meaning, card.word);
+            currentOptions = dists;
+        } else { 
+            // English -> Japanese: 英語表示、日本語選択肢 (類似発音)
+            questionText = card.meaning;
+            correctValue = card.reading || card.word;
+            currentCorrectAnswer = correctValue;
+            let dists = getJapaneseDistractors(correctValue, card.reading);
+            currentOptions = dists;
+        }
+        
+        // シャッフル
+        for(let i=currentOptions.length-1;i>0;i--){ let j=Math.floor(Math.random()*(i+1)); [currentOptions[i],currentOptions[j]]=[currentOptions[j],currentOptions[i]]; }
+        
+        const isDirection = card.direction === true;
+        let arrowHtml = "";
+        if(isDirection && mode === "jp2en") arrowHtml = renderArrowForDirection(card);
+        if(isDirection && mode === "en2jp") arrowHtml = renderArrowForDirection(card);  // 方向語でも矢印表示
+        
+        const optionsHtml = currentOptions.map(opt => `<button class="opt-btn" data-value="${escapeHtml(opt)}">${escapeHtml(opt)}</button>`).join('');
+        const sampleHtml = `<div class="sample-area"><div class="sample-sentence">📖 ${card.sampleJp}</div><div>✨ ${card.sampleEn}</div><div class="kanji-info">📝 漢字: ${card.kanji || "—"}</div></div>`;
+        
+        const stats = srsQueue.getStats();
+        document.getElementById("progressStat").innerText = stats.total - stats.queueLen - stats.pendingLen;
+        document.getElementById("pendingCount").innerText = stats.pendingLen;
+        document.getElementById("totalCount").innerText = stats.total;
+        
+        const container = document.getElementById("cardArea");
+        container.innerHTML = `
+            <div class="question-panel">
+                <div class="question-text">${escapeHtml(questionText)}</div>
+                ${arrowHtml ? arrowHtml : ""}
+            </div>
+            <div class="options-grid" id="optionsGrid">
+                ${optionsHtml}
+            </div>
+            <div id="extraInfo"></div>
+            <div class="action-buttons">
+                <button class="next-btn" id="nextBtn" disabled>➡ 次の単語</button>
+                <button class="reset-btn" id="resetBtn">🔄 リセット</button>
+            </div>
+            <div class="feedback-msg" id="feedbackMsg"></div>
+        `;
+        attachOptionEvents();
+        document.getElementById("nextBtn").disabled = true;
+        answered = false;
+    }
+    
+    function attachOptionEvents() {
+        const btns = document.querySelectorAll(".opt-btn");
+        btns.forEach(btn => {
+            btn.removeEventListener("click", optionHandler);
+            btn.addEventListener("click", optionHandler);
+        });
+        const resetBtn = document.getElementById("resetBtn");
+        if(resetBtn) resetBtn.onclick = () => { srsQueue.initRandomOrder(); renderCard(); };
+        const nextBtn = document.getElementById("nextBtn");
+        if(nextBtn) nextBtn.onclick = () => { if(answered) { srsQueue.nextCard(); renderCard(); } };
+    }
+    
+    function optionHandler(e) {
+        if(answered) return;
+        const selected = e.currentTarget.getAttribute("data-value");
+        const isCorrect = (selected === currentCorrectAnswer);
+        const card = lastCard;
+        if(!card) return;
+        srsQueue.answerCurrent(isCorrect);
+        
+        const btns = document.querySelectorAll(".opt-btn");
+        btns.forEach(btn => {
+            btn.disabled = true;
+            let val = btn.getAttribute("data-value");
+            if(val === currentCorrectAnswer) btn.classList.add("correct-feedback");
+            else if(val === selected && !isCorrect) btn.classList.add("wrong-feedback");
+        });
+        
+        const extraDiv = document.getElementById("extraInfo");
+        extraDiv.innerHTML = `<div class="sample-area" style="margin-top:0;"><strong>✅ 正解: ${currentCorrectAnswer}</strong><br>${card.sampleJp}<br>${card.sampleEn}<br>📌 漢字: ${card.kanji}</div>`;
+        const feedbackMsg = document.getElementById("feedbackMsg");
+        feedbackMsg.innerText = isCorrect ? "🎉 正解！ この単語は10問後に再登場します" : `❌ 不正解 (正解: ${currentCorrectAnswer}) この単語は5問後に再登場します`;
+        document.getElementById("nextBtn").disabled = false;
+        answered = true;
+        
+        const stats = srsQueue.getStats();
+        document.getElementById("progressStat").innerText = stats.total - stats.queueLen - stats.pendingLen;
+        document.getElementById("pendingCount").innerText = stats.pendingLen;
+    }
+    
+    function escapeHtml(str) { return String(str).replace(/[&<>]/g, function(m){if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+    
+    function initModeButtons() {
+        const btns = document.querySelectorAll(".mode-btn");
+        btns.forEach(btn => {
+            btn.addEventListener("click", (e) => {
+                const mode = btn.getAttribute("data-mode");
+                if(mode === "jp2en") srsQueue.setMode("jp2en");
+                else srsQueue.setMode("en2jp");
+                document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                renderCard();
+            });
+            if((srsQueue.getMode() === "jp2en" && btn.getAttribute("data-mode") === "jp2en") ||
+               (srsQueue.getMode() === "en2jp" && btn.getAttribute("data-mode") === "en2jp")) btn.classList.add("active");
+        });
+    }
+    
+    srsQueue.initRandomOrder();
+    renderCard();
+    initModeButtons();
+</script>
+</body>
+</html>
